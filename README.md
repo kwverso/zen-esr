@@ -1,52 +1,61 @@
-<!--
-   - This Source Code Form is subject to the terms of the Mozilla Public
-   - License, v. 2.0. If a copy of the MPL was not distributed with this
-   - file, You can obtain one at http://mozilla.org/MPL/2.0/.
-   -->
-<!-- TODO: Get a job -->
-<img src="./docs/assets/zen-dark.svg" width="100px" align="left">
+# Zen ESR — a frozen-UI Zen Browser fork
 
-### `Zen Browser`
+**An unofficial, AI-maintained fork of [Zen Browser](https://github.com/zen-browser/desktop).**
+The Zen front-end is frozen at **1.21.9b** (July 2026, built on Firefox 153.0).
+The Firefox backend tracks **Firefox ESR 153** security releases (currently 153.9.0esr).
 
-[![Downloads](https://img.shields.io/github/downloads/zen-browser/desktop/total.svg)](https://github.com/zen-browser/desktop/releases)
-[![Crowdin](https://badges.crowdin.net/zen-browser/localized.svg)](https://crowdin.com/project/zen-browser)
-[![Zen Release builds](https://github.com/zen-browser/desktop/actions/workflows/build.yml/badge.svg?branch=stable)](https://github.com/zen-browser/desktop/actions/workflows/build.yml)
+> **Status: work in progress.** No builds yet. The 1.21.9b UI is being rebased onto
+> Firefox ESR 153.9.0esr. Flatpak builds will be published here once it compiles and is
+> smoke-tested.
+>
+> Not affiliated with the Zen Browser project or Mozilla. Zen Browser and Firefox are their
+> respective projects' names; the code here is MPL-2.0 (see `LICENSE`).
 
-Zen is a firefox-based browser with the aim of pushing your productivity to a new level!
+## What this is
 
-<div flex="true">
-  <a href="https://zen-browser.app/download">
-    Download
-  </a>
-  •
-  <a href="https://zen-browser.app">
-    Website
-  </a>
-  •
-  <a href="https://docs.zen-browser.app">
-    Documentation
-  </a>
-  •
-  <a href="https://zen-browser.app/release-notes/latest">
-    Release Notes
-  </a>
-</div>
+Zen Browser ships its own patches and UI on top of Firefox. This fork keeps the "Zen part"
+at 1.21.9b and only changes the engine underneath, so the interface doesn't churn while
+security fixes keep landing.
 
-### Firefox Versions
+- **Frozen:** `src/` — Zen's patches, front-end files, themes, shortcuts, behaviour.
+- **Tracked:** the Firefox base, pinned to Firefox ESR (`surfer.json` pins the version).
+- **Exception:** a Mozilla security fix can touch front-end files (e.g. PDF.js). Those get
+  backported; feature/UI changes don't.
 
-- [`Release`](https://zen-browser.app/download) - Is currently built using Firefox version `153.0`! 🚀
-- [`Twilight`](https://zen-browser.app/download?twilight) - Is currently built using Firefox version `RC 153.0`!
+Day-to-day, the only thing allowed to change the look or behaviour is a security fix.
 
-### Contributing
+## How it works
 
-If you'd like to report a bug, please do so on our [GitHub Issues page](https://github.com/zen-browser/desktop/issues/) and for feature requests, you can use [GitHub Discussions](https://github.com/zen-browser/desktop/discussions).
+Same machinery as upstream Zen: `surfer.json` pins the Firefox version, `src/` holds patches
+and Zen files, and [surfer](https://github.com/zen-browser/surfer) downloads the Firefox
+source into `engine/` (git-ignored) and applies the patches. `npm run init` downloads,
+imports and bootstraps; `npm run build` builds.
 
-Zen is an open-source project, and we welcome contributions from the community! Please take a look at the [contribution guidelines](./docs/contribute.md) before getting started!
+## Building
 
-#### Partners
+Follow [Zen's build docs](https://docs.zen-browser.app/contribute/desktop/building). Requirements:
+Debian 13/Ubuntu LTS, 4+ cores, 8 GB+ RAM, 30 GB+ free disk (100 GB comfortable), Node 21+,
+Python 3, Rust, clang, sccache. On a 6 vCPU / 12 GB VPS the full build takes ~30–50 minutes.
 
-Thanks to all the partners of Zen for their support and contributions:
+    npm ci
+    npm run init
+    npm run build
 
-<a href="https://blacksmith.sh">
-  <img src="./docs/assets/blacksmith-yellow.png" width="350px"/>
-</a>
+For the fork, `--disable-crashreporter` is unconditional (see `configs/common/mozconfig`);
+Zen's telemetry/data-reporting defaults (off) are unchanged.
+
+## AI maintenance
+
+This fork is created and maintained by an AI agent: the rebases, conflict resolution, builds
+and documentation are all AI-written. Expect AI-authored commits. Verify before you rely on
+it.
+
+## Branches
+
+- `frozen-ui` — default; the frozen-UI fork.
+- `esr153` — the ESR 153 rebase working branch (same tip as `frozen-ui` for now).
+- Other branches mirror `zen-browser/desktop` for reference.
+
+## License
+
+MPL-2.0 — see `LICENSE`. Based on Zen Browser by the Zen OSS Team.
