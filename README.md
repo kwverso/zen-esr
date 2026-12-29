@@ -4,12 +4,41 @@
 The Zen front-end is frozen at **1.21.9b** (July 2026, built on Firefox 153.0).
 The Firefox backend tracks **Firefox ESR 153** security releases (currently 153.9.0esr).
 
-> **Status: work in progress.** No builds yet. The 1.21.9b UI is being rebased onto
-> Firefox ESR 153.9.0esr. Flatpak builds will be published here once it compiles and is
-> smoke-tested.
->
 > Not affiliated with the Zen Browser project or Mozilla. Zen Browser and Firefox are their
 > respective projects' names; the code here is MPL-2.0 (see `LICENSE`).
+
+## Download
+
+Linux x86_64 builds are attached to the [releases](../../releases):
+
+| File | What it is |
+| --- | --- |
+| `zen-esr-1.21.9b-linux-x86_64.tar.xz` | Plain tarball. Extract anywhere and run `zen/zen`. |
+| `zen-esr-1.21.9b-linux-x86_64.AppImage` | Single-file executable (`chmod +x`, run it). |
+| `zen-esr-1.21.9b-side-by-side.flatpak` | Flatpak with app ID `io.github.kwverso.ZenESR` — installs alongside official Zen Browser. |
+| `zen-esr-1.21.9b-replace.flatpak` | Flatpak with app ID `app.zen_browser.zen` — takes the place of the official Zen Browser Flatpak. |
+| `SHA256SUMS` | Checksums for the files above. |
+
+These builds are English (en-US) only for now. Only Linux x86_64 is built.
+
+### Installing the Flatpak
+
+    flatpak install --user zen-esr-1.21.9b-side-by-side.flatpak
+    flatpak run io.github.kwverso.ZenESR
+
+The replace bundle has the same app ID as upstream Zen Browser, so remove the official
+Flatpak first:
+
+    flatpak uninstall app.zen_browser.zen
+    flatpak install --user zen-esr-1.21.9b-replace.flatpak
+    flatpak run app.zen_browser.zen
+
+## Updates
+
+Built-in application updates are **disabled** in every build (locked `app.update.auto=false`
+plus a `distribution/policies.json` with `DisableAppUpdate`). New builds are published as
+GitHub releases; to update, download the newer artefact and reinstall it. Nothing is sent to
+Zen's or Mozilla's update servers.
 
 ## What this is
 
@@ -31,15 +60,26 @@ and Zen files, and [surfer](https://github.com/zen-browser/surfer) downloads the
 source into `engine/` (git-ignored) and applies the patches. `npm run init` downloads,
 imports and bootstraps; `npm run build` builds.
 
+Default preferences are generated from the YAML files in `prefs/` (`npm run ffprefs`). The
+fork's update-disabling prefs live in `prefs/firefox/browser.yaml` and `prefs/zen/updates.yaml`.
+
 ## Building
 
 Follow [Zen's build docs](https://docs.zen-browser.app/contribute/desktop/building). Requirements:
 Debian 13/Ubuntu LTS, 4+ cores, 8 GB+ RAM, 30 GB+ free disk (100 GB comfortable), Node 21+,
-Python 3, Rust, clang, sccache. On a 6 vCPU / 12 GB VPS the full build takes ~30–50 minutes.
+Python 3, Rust, clang, sccache. On a 6 vCPU / 12 GB VPS the full build takes ~70 minutes; an
+edit to `prefs/` recompiles most of the tree.
 
     npm ci
     npm run init
-    npm run build
+    npx surfer ci --brand release --display-version 1.21.9b
+    npm run build -- -j 4 --skip-patch-check
+    npm run package
+
+`surfer ci --brand release` is required for a shippable build: without it the build reports
+version 1.0.0 with the unofficial brand and `npm run package` fails. A `mach package` tarball
+has no `distribution/` directory, so the release process copies
+`build/AppDir/distribution/policies.json` into the staged `zen/` directory before re-tarring.
 
 For the fork, `--disable-crashreporter` is unconditional (see `configs/common/mozconfig`);
 Zen's telemetry/data-reporting defaults (off) are unchanged.

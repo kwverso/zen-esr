@@ -1,18 +1,18 @@
 diff --git a/docshell/base/BrowsingContext.h b/docshell/base/BrowsingContext.h
-index 6f7f58bba3be6f08b3b27e81f30864c61d683351..2516126365ee9e1c07e245a873efe5f48767aff7 100644
+index 57d221eb4521e8764a8c73c01a6e623a4aed5126..21d90989f922424d7dce72d3487546c46c895802 100644
 --- a/docshell/base/BrowsingContext.h
 +++ b/docshell/base/BrowsingContext.h
-@@ -265,6 +265,9 @@ struct EmbedderColorSchemes {
-   FIELD(HistoryEntryCount, uint32_t)                                          \
-   FIELD(HasRestoreData, bool)                                                 \
-   FIELD(SessionStoreEpoch, uint32_t)                                          \
+@@ -314,6 +314,9 @@ struct EmbedderColorSchemes {
+         {.mTopOnly = true, .mCanSet = CanSet::Unrestricted})                   \
+   FIELD(SessionStoreEpoch, uint32_t,                                           \
+         {.mTopOnly = true, .mCanSet = CanSet::ParentOnly})                     \
 +  FIELD(ZenBoostsData, nscolor)                                               \
 +  FIELD(ZenBoostsComplementaryRotation, float)                                \
 +  FIELD(IsZenBoostsInverted, bool)                                            \
-   /* Whether we can execute scripts in this BrowsingContext. Has no effect    \
-    * unless scripts are also allowed in the parent WindowContext. */          \
-   FIELD(AllowJavascript, bool)                                                \
-@@ -671,6 +674,11 @@ class BrowsingContext : public nsILoadContext, public nsWrapperCache {
+   /* Whether we can execute scripts in this BrowsingContext. Has no effect     \
+    * unless scripts are also allowed in the parent WindowContext. */           \
+   FIELD(AllowJavascript, bool,                                                 \
+@@ -729,6 +732,11 @@ class BrowsingContext : public nsILoadContext,
  
    bool FullscreenAllowed() const;
  
@@ -24,8 +24,8 @@ index 6f7f58bba3be6f08b3b27e81f30864c61d683351..2516126365ee9e1c07e245a873efe5f4
    float FullZoom() const { return GetFullZoom(); }
    float TextZoom() const { return GetTextZoom(); }
  
-@@ -1290,6 +1298,19 @@ class BrowsingContext : public nsILoadContext, public nsWrapperCache {
-   }
+@@ -1352,6 +1360,19 @@ class BrowsingContext : public nsILoadContext,
+   void DidSet(FieldIndex<I>, T&& aOldValue) {}
  
    void DidSet(FieldIndex<IDX_SessionStoreEpoch>, uint32_t aOldValue);
 +  void DidSet(FieldIndex<IDX_ZenBoostsData>, nscolor aOldValue);

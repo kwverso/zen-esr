@@ -50,6 +50,14 @@
   value: 6
   condition: "defined(MOZILLA_OFFICIAL)"
 
+- name: app.update.auto
+  value: false
+  locked: true
+
+- name: app.update.background.scheduling.enabled
+  value: false
+  locked: true
+
 - name: browser.profiles.enabled
   value: false
 
