@@ -19,7 +19,8 @@ Linux x86_64 builds are attached to the [releases](../../releases):
 | `zen-esr-1.21.9b-replace.flatpak` | Flatpak with app ID `app.zen_browser.zen` — takes the place of the official Zen Browser Flatpak. |
 | `SHA256SUMS` | Checksums for the files above. |
 
-These builds are English (en-US) only for now. Only Linux x86_64 is built.
+All 41 locales that Zen 1.21.9b ships are bundled in the build: change the UI language in
+Settings → General → Language. Only Linux x86_64 is built.
 
 ### Installing the Flatpak
 
@@ -36,9 +37,27 @@ Flatpak first:
 ## Updates
 
 Built-in application updates are **disabled** in every build (locked `app.update.auto=false`
-plus a `distribution/policies.json` with `DisableAppUpdate`). New builds are published as
-GitHub releases; to update, download the newer artefact and reinstall it. Nothing is sent to
-Zen's or Mozilla's update servers.
+plus a `distribution/policies.json` with `DisableAppUpdate`). Nothing is sent to Zen's or
+Mozilla's update servers.
+
+New builds are published as GitHub releases. To update a tarball or AppImage, download the
+newer artefact and reinstall it.
+
+### Flatpak automatic updates
+
+Flatpak installs can update from the signed repository (GPG key published in the repo file,
+hosted on GitHub Pages):
+
+    flatpak remote-add --if-not-exists --user zen-esr https://kwverso.github.io/zen-esr-flatpak/zen-esr.flatpakrepo
+    flatpak install --user zen-esr io.github.kwverso.ZenESR
+    # or the replace app id:
+    flatpak install --user zen-esr app.zen_browser.zen
+
+After that, `flatpak update` (and the desktop's built-in update check) picks up new releases.
+The single-file `.flatpak` bundles below are local installs and do not follow the remote;
+reinstall from the remote (or a newer bundle) to update them.
+
+Repository source: https://github.com/kwverso/zen-esr-flatpak
 
 ## What this is
 
@@ -74,9 +93,12 @@ edit to `prefs/` recompiles most of the tree.
     npm run init
     npx surfer ci --brand release --display-version 1.21.9b
     npm run build -- -j 4 --skip-patch-check
+    sh scripts/download-language-packs.sh
     npm run package
 
-`surfer ci --brand release` is required for a shippable build: without it the build reports
+`scripts/download-language-packs.sh` fetches the non-English locale data and embeds it in the
+multi-locale package (skip it and the build is en-US only). `surfer ci --brand release` is
+required for a shippable build: without it the build reports
 version 1.0.0 with the unofficial brand and `npm run package` fails. A `mach package` tarball
 has no `distribution/` directory, so the release process copies
 `build/AppDir/distribution/policies.json` into the staged `zen/` directory before re-tarring.
