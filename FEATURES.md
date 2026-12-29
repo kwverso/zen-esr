@@ -11,7 +11,7 @@ The lists below cover the main user-visible features and UI changes. They are no
 
 - **Spaces (workspaces)** — separate sets of tabs, each with its own icon, colour and theme.
 - **Essentials and pinned tabs** — keep key tabs always visible in the sidebar; essentials can be per-container.
-- **Split View** — show two panes side by side in one tab.
+- **Split View** — show up to four tabs side by side or in a grid.
 - **Glance** — preview a link in a temporary overlay without leaving the current tab.
 - **Compact mode** — hide the sidebar until you hover at the edge (off by default; enable it in Settings).
 - **Zen Mods** — install and manage community mods that change the browser's look.
