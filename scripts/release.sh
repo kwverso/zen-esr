@@ -58,7 +58,7 @@ if [ -x "$BIN" ]; then
 else
   problem "no built binary at $BIN; run npm run build first"
 fi
-for v in side replace; do
+for v in side; do  # legacy replace app is no longer built (ref kept in repo-updates)
   GOT=$(cat "$FLATPAK_SRC/$v/metadata/version" 2>/dev/null || true)
   [ "$GOT" = "$VERSION" ] || problem "$FLATPAK_SRC/$v/metadata/version is '$GOT', expected $VERSION"
 done
@@ -107,19 +107,17 @@ sed -i 's|URUNTIME_MOUNT=[0-9]|URUNTIME_MOUNT=0|' "$APPIMAGETOOL_DIR/uruntime-ap
 
 echo "== Flatpak (signed repo) =="
 # Recipes and metadata come from this repo; $FLATPAK_DIR is only the work area.
-mkdir -p "$FLATPAK_DIR/side" "$FLATPAK_DIR/replace"
+# Only the side-by-side app (io.github.kwverso.ZenESR) is built and published.
+# The legacy app.zen_browser.zen ref stays in repo-updates untouched; do not prune it.
+mkdir -p "$FLATPAK_DIR/side"
 cp "$FLATPAK_SRC/side/io.github.kwverso.ZenESR.yml" "$FLATPAK_DIR/side/"
-cp "$FLATPAK_SRC/replace/app.zen_browser.zen.yml" "$FLATPAK_DIR/replace/"
 tar -C "$FLATPAK_SRC/side/metadata" -cf "$FLATPAK_DIR/side/side-meta.tar" .
-tar -C "$FLATPAK_SRC/replace/metadata" -cf "$FLATPAK_DIR/replace/archive.tar" .
 cp "$OUT_DIR/zen-esr-$VERSION-linux-x86_64.tar.xz" "$FLATPAK_DIR/side/zen-esr-linux-x86_64.tar.xz"
-cp "$OUT_DIR/zen-esr-$VERSION-linux-x86_64.tar.xz" "$FLATPAK_DIR/replace/zen-esr-linux-x86_64.tar.xz"
 flatpak_build() {
   ( cd "$FLATPAK_DIR" && sudo flatpak-builder --disable-cache --force-clean --disable-rofiles-fuse \
     --repo="$FLATPAK_DIR/repo-updates" --gpg-sign="$GPG_KEY" --gpg-homedir="$GPG_HOME" "$1" "$2" )
 }
 flatpak_build "$FLATPAK_DIR/build-side" "$FLATPAK_DIR/side/io.github.kwverso.ZenESR.yml"
-flatpak_build "$FLATPAK_DIR/build-replace" "$FLATPAK_DIR/replace/app.zen_browser.zen.yml"
 sudo flatpak build-update-repo --gpg-sign="$GPG_KEY" --gpg-homedir="$GPG_HOME" \
   --generate-static-deltas --prune --title="Zen ESR" \
   --homepage=https://github.com/kwverso/zen-esr \
@@ -144,7 +142,6 @@ fi
 
 echo "== bundles + checksums =="
 sudo flatpak build-bundle "$FLATPAK_DIR/repo-updates" "$OUT_DIR/zen-esr-$VERSION-side-by-side.flatpak" io.github.kwverso.ZenESR
-sudo flatpak build-bundle "$FLATPAK_DIR/repo-updates" "$OUT_DIR/zen-esr-$VERSION-replace.flatpak" app.zen_browser.zen
 ( cd "$OUT_DIR" && sha256sum zen-esr-* > SHA256SUMS )
 
 echo

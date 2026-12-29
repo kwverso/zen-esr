@@ -52,8 +52,10 @@ See `MAINTAINING.md`.
 - GPG signing key (never commit it): fingerprint `EC648D1E2A0F41AB27CE9E27F13A5F45B1DE232B`, keyring in
   `~/.gnupg` on the build host. The public key is embedded in
   `https://kwverso.github.io/zen-esr-flatpak/zen-esr.flatpakrepo`.
-- Repo source: `/srv/zen-flatpak/repo-updates` (both apps: `io.github.kwverso.ZenESR` and
-  `app.zen_browser.zen`, branch `master`).
+- Repo source: `/srv/zen-flatpak/repo-updates`. `release.sh` builds and publishes only the
+  side-by-side app (`io.github.kwverso.ZenESR`, branch `master`). The legacy
+  `app.zen_browser.zen` ref shipped up to v0.3.1 is left in place untouched and is no longer
+  rebuilt or bundled — do not prune or remove it.
 - Pages working copy: `~/flatpak-pages` (git clone of `gh-pages`, remote
   `git@github-zenflatpak:kwverso/zen-esr-flatpak.git`).
 - Flatpak recipes and metadata (ids, desktop files, metainfo) live in `build/flatpak-esr/`;
