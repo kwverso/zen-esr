@@ -3,6 +3,7 @@
 # Run AFTER `npm run build -- -j N --skip-patch-check` has succeeded.
 #
 # Usage: scripts/release.sh <tag> [--publish-pages]
+#        scripts/release.sh --check     only run the safety checks, build nothing
 #   tag example: v0.3.0
 #   --publish-pages also updates the signed Flatpak repo and pushes it to gh-pages.
 #
@@ -22,10 +23,51 @@ OUT_DIR=${OUT_DIR:-$HOME/release-$TAG}
 APPIMAGETOOL_DIR=${APPIMAGETOOL_DIR:-$HOME/appimage-tools}
 
 VERSION=$(python3 -c 'import json; print(json.load(open("surfer.json"))["brands"]["release"]["release"]["displayVersion"])')
-BIN=engine/obj-x86_64-pc-linux-gnu/dist/bin/zen
-[ -x "$BIN" ] || { echo "no built binary at $BIN - run npm run build first" >&2; exit 1; }
-GOT=$("$BIN" --version)
-[ "$GOT" = "Mozilla Zen $VERSION" ] || { echo "binary reports '$GOT', expected 'Mozilla Zen $VERSION' (set the release brand first)" >&2; exit 1; }
+FF_VERSION=$(python3 -c 'import json; print(json.load(open("surfer.json"))["version"]["version"])')
+FF_MILESTONE=${FF_VERSION%esr}
+OBJ=engine/obj-x86_64-pc-linux-gnu
+BIN=$OBJ/dist/bin/zen
+FLATPAK_SRC=build/flatpak-esr
+
+# --- safety checks -------------------------------------------------------------------------
+# The UI version never changes, so `zen --version` cannot reveal an outdated or half-finished
+# build. These checks look at the Firefox version and at the build itself.
+PROBLEMS=0
+problem() { echo "  PROBLEM: $*" >&2; PROBLEMS=$((PROBLEMS + 1)); }
+ini() { sed -n "s/^$2=//p" "$1" 2>/dev/null | head -1; }
+
+echo "== safety checks (UI $VERSION, Firefox $FF_VERSION) =="
+if pgrep -f 'mach build' >/dev/null; then
+  problem "a build is still running"
+fi
+for f in mozconfig engine/mozconfig; do
+  if [ -f "$f" ] && grep -qE '^[^#]*MOZ_OBJDIR=' "$f"; then
+    problem "$f redirects the build folder; remove the override and rebuild"
+  fi
+done
+GOT=$(tail -n 1 engine/config/milestone.txt 2>/dev/null || true)
+[ "$GOT" = "$FF_MILESTONE" ] || problem "engine/ holds Firefox '$GOT' but surfer.json says $FF_VERSION"
+if [ -x "$BIN" ]; then
+  GOT=$("$BIN" --version || true)
+  [ "$GOT" = "Mozilla Zen $VERSION" ] || problem "binary reports '$GOT', expected 'Mozilla Zen $VERSION' (set the release brand first)"
+  GOT=$(ini "$OBJ/dist/bin/platform.ini" Milestone)
+  [ "$GOT" = "$FF_MILESTONE" ] || problem "build is based on Firefox '$GOT', expected $FF_MILESTONE"
+  A=$(ini "$OBJ/dist/bin/application.ini" BuildID)
+  B=$(ini "$OBJ/dist/bin/platform.ini" BuildID)
+  { [ -n "$A" ] && [ "$A" = "$B" ]; } || problem "build IDs differ ($A / $B): the last build did not finish; clobber and rebuild"
+else
+  problem "no built binary at $BIN; run npm run build first"
+fi
+for v in side replace; do
+  GOT=$(cat "$FLATPAK_SRC/$v/metadata/version" 2>/dev/null || true)
+  [ "$GOT" = "$VERSION" ] || problem "$FLATPAK_SRC/$v/metadata/version is '$GOT', expected $VERSION"
+done
+if [ "$PROBLEMS" -gt 0 ]; then
+  echo "Refusing to package: $PROBLEMS problem(s)." >&2
+  exit 1
+fi
+echo "all checks passed"
+[ "$TAG" = "--check" ] && exit 0
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
@@ -58,6 +100,12 @@ sed -i 's|URUNTIME_MOUNT=[0-9]|URUNTIME_MOUNT=0|' "$APPIMAGETOOL_DIR/uruntime-ap
     --runtime-file ./uruntime-appimage-squashfs-lite-x86_64)
 
 echo "== Flatpak (signed repo) =="
+# Recipes and metadata come from this repo; $FLATPAK_DIR is only the work area.
+mkdir -p "$FLATPAK_DIR/side" "$FLATPAK_DIR/replace"
+cp "$FLATPAK_SRC/side/io.github.kwverso.ZenESR.yml" "$FLATPAK_DIR/side/"
+cp "$FLATPAK_SRC/replace/app.zen_browser.zen.yml" "$FLATPAK_DIR/replace/"
+tar -C "$FLATPAK_SRC/side/metadata" -cf "$FLATPAK_DIR/side/side-meta.tar" .
+tar -C "$FLATPAK_SRC/replace/metadata" -cf "$FLATPAK_DIR/replace/archive.tar" .
 cp "$OUT_DIR/zen-esr-$VERSION-linux-x86_64.tar.xz" "$FLATPAK_DIR/side/zen-esr-linux-x86_64.tar.xz"
 cp "$OUT_DIR/zen-esr-$VERSION-linux-x86_64.tar.xz" "$FLATPAK_DIR/replace/zen-esr-linux-x86_64.tar.xz"
 flatpak_build() {

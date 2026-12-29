@@ -59,6 +59,18 @@ reinstall from the remote (or a newer bundle) to update them.
 
 Repository source: https://github.com/kwverso/zen-esr-flatpak
 
+## Missing: Google Safe Browsing
+
+**These builds do not include Google Safe Browsing**, so they will not warn you about known
+phishing or malware sites, and downloads are not checked against Google's lists.
+
+The service needs a Google API key built into the browser. Keys are issued to each project,
+official Zen and Firefox builds use their own, and this fork does not have one. The related
+switches may still appear in Settings, but they have no working Google service behind them.
+
+Firefox's tracking protection uses separate lists from Mozilla and does not depend on this key.
+If you rely on phishing and malware warnings, use a browser that includes them.
+
 ## What this is
 
 Zen Browser ships its own patches and UI on top of Firefox. This fork keeps the "Zen part"

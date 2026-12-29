@@ -18,7 +18,8 @@ On the build host, from `~/zen-desktop`:
 
        npm run build -- -j 4 --skip-patch-check
 
-3. Produce every artifact and (optionally) publish the Flatpak repo:
+3. Run `scripts/release.sh --check`. If it reports a problem, fix the cause; do not bypass it.
+   Then produce every artifact and (optionally) publish the Flatpak repo:
 
        scripts/release.sh v0.3.0 --publish-pages
 
@@ -29,38 +30,36 @@ On the build host, from `~/zen-desktop`:
 
 4. Copy the artifacts to the gateway and verify checksums:
 
-       ssh -i ~/.ssh/id_ed25519 debian@148.113.61.131 'tar -C ~/release-v0.3.0 -cf - .' | tar -xf -
+       ssh <build-host> 'tar -C ~/release-v0.3.0 -cf - .' | tar -xf -
+       sha256sum -c SHA256SUMS
 
-5. Publish the GitHub release (notes first, then assets):
+5. Tag the commit that was built and push the tag **first**, otherwise GitHub creates the tag
+   itself on whatever the default branch points at:
 
-       gh release create v0.3.0 --repo kwverso/zen-esr --title 'Zen ESR v0.3.0 — ...' \
+       git tag -a v0.3.0 -m 'v0.3.0' && git push fork v0.3.0
+
+6. Publish the GitHub release from the gateway:
+
+       gh release create v0.3.0 --verify-tag --repo kwverso/zen-esr --title 'Zen ESR v0.3.0 — ...' \
          --notes-file notes.md zen-esr-*.tar.xz zen-esr-*.AppImage zen-esr-*.flatpak SHA256SUMS
 
-   Then tag the same commit in the repo: `git tag -a v0.3.0 -m ... && git push fork v0.3.0`.
+## ESR bump
 
-## ESR bump (e.g. 153.9.0esr → 153.10.0esr)
-
-1. Edit `surfer.json` (`version.version`, `version.candidate`), run `npm run download` to fetch
-   the new source, then `npm run import` to re-apply the patch set in `src/`.
-2. If patches fail: fix the files in `engine/`, then export each changed file back into `src/`
-   with `npx surfer export <path-inside-engine>`, rebuild and re-check.
-3. If any `prefs/` YAML changed: `npm run ffprefs` (expect a near-full rebuild).
-4. `npm run build -- -j 4 --skip-patch-check`, then the normal release steps above.
+See `MAINTAINING.md`.
 
 ## Flatpak update repository (reference)
 
-- GPG signing key: fingerprint `EC648D1E2A0F41AB27CE9E27F13A5F45B1DE232B`, keyring in
-  `/home/debian/.gnupg` on the build host. The public key is embedded in
+- GPG signing key (never commit it): fingerprint `EC648D1E2A0F41AB27CE9E27F13A5F45B1DE232B`, keyring in
+  `~/.gnupg` on the build host. The public key is embedded in
   `https://kwverso.github.io/zen-esr-flatpak/zen-esr.flatpakrepo`.
 - Repo source: `/srv/zen-flatpak/repo-updates` (both apps: `io.github.kwverso.ZenESR` and
   `app.zen_browser.zen`, branch `master`).
 - Pages working copy: `~/flatpak-pages` (git clone of `gh-pages`, remote
   `git@github-zenflatpak:kwverso/zen-esr-flatpak.git`).
-- Flatpak metadata (ids, desktop files, metainfo version) lives in `/srv/zen-flatpak/side/side-meta.tar`
-  and `/srv/zen-flatpak/replace/archive.tar`; bump `<release version>` there and the `version`
-  file when the UI version changes, or `flatpak info` will show the old version.
+- Flatpak recipes and metadata (ids, desktop files, metainfo) live in `build/flatpak-esr/`;
+  `release.sh` copies them to the work area `/srv/zen-flatpak`, so edit them here, not there.
+  If the UI version ever changes, update `metadata/version` and the metainfo `<release version>`.
 - flatpak-builder caches module builds even when a local source archive changes — the script
   passes `--disable-cache`; keep that.
-- Keep the gh-pages history bounded: each release adds ~170 MB of ostree objects. If Pages
-  gets near 1 GB, replace the branch with a fresh orphan commit (the repo is rebuilt from
-  `/srv/zen-flatpak/repo-updates` anyway).
+- `release.sh` replaces the gh-pages history with a single commit on every publish, so the
+  Pages repo does not grow with each release.
