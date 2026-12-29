@@ -21,26 +21,26 @@ On the build host, from `~/zen-desktop`:
 3. Run `scripts/release.sh --check`. If it reports a problem, fix the cause; do not bypass it.
    Then produce every artifact and (optionally) publish the Flatpak repo:
 
-       scripts/release.sh v0.3.0 --publish-pages
+       scripts/release.sh vX.Y.Z --publish-pages
 
-   Output goes to `~/release-v0.3.0/`: tarball (with `distribution/policies.json`), AppImage,
+   Output goes to `~/release-vX.Y.Z/`: tarball (with `distribution/policies.json`), AppImage,
    the `.flatpak` bundle, `SHA256SUMS`. `--publish-pages` rebuilds the signed OSTree repo,
    pushes it to the `gh-pages` branch of `kwverso/zen-esr-flatpak` and the desktop picks it up
    on next `flatpak update` (GitHub Pages takes 1-2 min to serve the new commit).
 
 4. Copy the artifacts to the gateway and verify checksums:
 
-       ssh <build-host> 'tar -C ~/release-v0.3.0 -cf - .' | tar -xf -
+       ssh <build-host> 'tar -C ~/release-vX.Y.Z -cf - .' | tar -xf -
        sha256sum -c SHA256SUMS
 
 5. Tag the commit that was built and push the tag **first**, otherwise GitHub creates the tag
    itself on whatever the default branch points at:
 
-       git tag -a v0.3.0 -m 'v0.3.0' && git push fork v0.3.0
+       git tag -a vX.Y.Z -m 'vX.Y.Z' && git push fork vX.Y.Z
 
 6. Publish the GitHub release from the gateway:
 
-       gh release create v0.3.0 --verify-tag --repo kwverso/zen-esr --title 'Zen ESR v0.3.0 — ...' \
+       gh release create vX.Y.Z --verify-tag --repo kwverso/zen-esr --title 'Zen ESR vX.Y.Z — ...' \
          --notes-file notes.md zen-esr-*.tar.xz zen-esr-*.AppImage zen-esr-*.flatpak SHA256SUMS
 
 ## ESR bump

@@ -4,7 +4,7 @@
 #
 # Usage: scripts/release.sh <tag> [--publish-pages]
 #        scripts/release.sh --check     only run the safety checks, build nothing
-#   tag example: v0.3.0
+#   tag example: vX.Y.Z
 #   --publish-pages also updates the signed Flatpak repo and pushes it to gh-pages.
 #
 # Env overrides: FLATPAK_DIR (/srv/zen-flatpak), GPG_KEY, GPG_HOME, OUT_DIR,
@@ -86,8 +86,8 @@ cp build/AppDir/distribution/policies.json "$WORK/zen/distribution/policies.json
 tar -C "$WORK" -cJf "$OUT_DIR/zen-esr-$VERSION-linux-x86_64.tar.xz" zen
 
 echo "== browser test =="
-# Opens the packaged browser and uses it. Do not skip: v0.1.0-v0.3.0 reported the right version
-# but crashed on every web page.
+# Opens the packaged browser and uses it. Do not skip: a build can report the right version
+# and still crash on every web page.
 python3 scripts/smoke_test.py "$OUT_DIR/zen-esr-$VERSION-linux-x86_64.tar.xz" \
   --ui-version "$VERSION" --firefox-version "$FF_VERSION" --screenshot "$HOME/smoke-$TAG.png"
 
