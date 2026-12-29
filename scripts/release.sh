@@ -61,8 +61,8 @@ echo "== Flatpak (signed repo) =="
 cp "$OUT_DIR/zen-esr-$VERSION-linux-x86_64.tar.xz" "$FLATPAK_DIR/side/zen-esr-linux-x86_64.tar.xz"
 cp "$OUT_DIR/zen-esr-$VERSION-linux-x86_64.tar.xz" "$FLATPAK_DIR/replace/zen-esr-linux-x86_64.tar.xz"
 flatpak_build() {
-  sudo flatpak-builder --disable-cache --force-clean --disable-rofiles-fuse \
-    --repo="$FLATPAK_DIR/repo-updates" --gpg-sign="$GPG_KEY" --gpg-homedir="$GPG_HOME" "$1" "$2"
+  ( cd "$FLATPAK_DIR" && sudo flatpak-builder --disable-cache --force-clean --disable-rofiles-fuse \
+    --repo="$FLATPAK_DIR/repo-updates" --gpg-sign="$GPG_KEY" --gpg-homedir="$GPG_HOME" "$1" "$2" )
 }
 flatpak_build "$FLATPAK_DIR/build-side" "$FLATPAK_DIR/side/io.github.kwverso.ZenESR.yml"
 flatpak_build "$FLATPAK_DIR/build-replace" "$FLATPAK_DIR/replace/app.zen_browser.zen.yml"
@@ -79,8 +79,13 @@ if [ "$PUBLISH_PAGES" = "--publish-pages" ]; then
     sudo tar -C "$FLATPAK_DIR/repo-updates" --exclude=.lock -cf - . | tar -xf -
     sudo chown -R "$(id -un):$(id -gn)" .
     git add -A
+    git commit -q -m "tmp pre-squash"
+    # single-commit snapshot: gh-pages holds one tree per release, no history bloat
+    git checkout -q --orphan gh-pages-new
+    git add -A
     git commit -q -m "flatpak repo: $TAG"
-    git push -q origin gh-pages )
+    git branch -M gh-pages-new gh-pages
+    git push -q -f origin gh-pages )
 fi
 
 echo "== bundles + checksums =="
