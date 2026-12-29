@@ -58,7 +58,7 @@ if [ -x "$BIN" ]; then
 else
   problem "no built binary at $BIN; run npm run build first"
 fi
-for v in side; do  # legacy replace app is no longer built (ref kept in repo-updates)
+for v in side; do
   GOT=$(cat "$FLATPAK_SRC/$v/metadata/version" 2>/dev/null || true)
   [ "$GOT" = "$VERSION" ] || problem "$FLATPAK_SRC/$v/metadata/version is '$GOT', expected $VERSION"
 done
@@ -107,8 +107,7 @@ sed -i 's|URUNTIME_MOUNT=[0-9]|URUNTIME_MOUNT=0|' "$APPIMAGETOOL_DIR/uruntime-ap
 
 echo "== Flatpak (signed repo) =="
 # Recipes and metadata come from this repo; $FLATPAK_DIR is only the work area.
-# Only the side-by-side app (io.github.kwverso.ZenESR) is built and published.
-# The legacy app.zen_browser.zen ref stays in repo-updates untouched; do not prune it.
+# Only the Flatpak (io.github.kwverso.ZenESR) is built and published.
 mkdir -p "$FLATPAK_DIR/side"
 cp "$FLATPAK_SRC/side/io.github.kwverso.ZenESR.yml" "$FLATPAK_DIR/side/"
 tar -C "$FLATPAK_SRC/side/metadata" -cf "$FLATPAK_DIR/side/side-meta.tar" .
@@ -141,7 +140,7 @@ if [ "$PUBLISH_PAGES" = "--publish-pages" ]; then
 fi
 
 echo "== bundles + checksums =="
-sudo flatpak build-bundle "$FLATPAK_DIR/repo-updates" "$OUT_DIR/zen-esr-$VERSION-side-by-side.flatpak" io.github.kwverso.ZenESR
+sudo flatpak build-bundle "$FLATPAK_DIR/repo-updates" "$OUT_DIR/zen-esr-$VERSION-linux-x86_64.flatpak" io.github.kwverso.ZenESR
 ( cd "$OUT_DIR" && sha256sum zen-esr-* > SHA256SUMS )
 
 echo

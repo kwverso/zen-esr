@@ -24,7 +24,7 @@ On the build host, from `~/zen-desktop`:
        scripts/release.sh v0.3.0 --publish-pages
 
    Output goes to `~/release-v0.3.0/`: tarball (with `distribution/policies.json`), AppImage,
-   both `.flatpak` bundles, `SHA256SUMS`. `--publish-pages` rebuilds the signed OSTree repo,
+   the `.flatpak` bundle, `SHA256SUMS`. `--publish-pages` rebuilds the signed OSTree repo,
    pushes it to the `gh-pages` branch of `kwverso/zen-esr-flatpak` and the desktop picks it up
    on next `flatpak update` (GitHub Pages takes 1-2 min to serve the new commit).
 
@@ -53,9 +53,7 @@ See `MAINTAINING.md`.
   `~/.gnupg` on the build host. The public key is embedded in
   `https://kwverso.github.io/zen-esr-flatpak/zen-esr.flatpakrepo`.
 - Repo source: `/srv/zen-flatpak/repo-updates`. `release.sh` builds and publishes only the
-  side-by-side app (`io.github.kwverso.ZenESR`, branch `master`). The legacy
-  `app.zen_browser.zen` ref shipped up to v0.3.1 is left in place untouched and is no longer
-  rebuilt or bundled — do not prune or remove it.
+  Flatpak (`io.github.kwverso.ZenESR`, branch `master`).
 - Pages working copy: `~/flatpak-pages` (git clone of `gh-pages`, remote
   `git@github-zenflatpak:kwverso/zen-esr-flatpak.git`).
 - Flatpak recipes and metadata (ids, desktop files, metainfo) live in `build/flatpak-esr/`;

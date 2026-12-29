@@ -15,8 +15,7 @@ Linux x86_64 builds are attached to the [releases](../../releases):
 | --- | --- |
 | `zen-esr-1.21.9b-linux-x86_64.tar.xz` | Plain tarball. Extract anywhere and run `zen/zen`. |
 | `zen-esr-1.21.9b-linux-x86_64.AppImage` | Single-file executable (`chmod +x`, run it). |
-| `zen-esr-1.21.9b-side-by-side.flatpak` | Flatpak with app ID `io.github.kwverso.ZenESR` — installs alongside official Zen Browser. |
-| `zen-esr-1.21.9b-replace.flatpak` | **Legacy, no longer built** — only in releases up to v0.3.1. Not recommended; use the side-by-side Flatpak. |
+| `zen-esr-1.21.9b-linux-x86_64.flatpak` | Flatpak with app ID `io.github.kwverso.ZenESR`. |
 | `SHA256SUMS` | Checksums for the files above. |
 
 All 41 locales that Zen 1.21.9b ships are bundled in the build: change the UI language in
@@ -24,31 +23,11 @@ Settings → General → Language. Only Linux x86_64 is built.
 
 ### Installing the Flatpak
 
-The **side-by-side Flatpak** is the only Flatpak built from now on. It has its own app ID
-(`io.github.kwverso.ZenESR`) and its own fresh profile, and sits alongside official Zen Browser
-without touching it.
+The Flatpak has its own app ID (`io.github.kwverso.ZenESR`) and its own fresh profile. It is a
+separate app from official Zen Browser and does not touch it.
 
-    flatpak install --user zen-esr-1.21.9b-side-by-side.flatpak
+    flatpak install --user zen-esr-1.21.9b-linux-x86_64.flatpak
     flatpak run io.github.kwverso.ZenESR
-
-#### Legacy replace Flatpak (no longer built)
-
-Releases up to v0.3.1 also shipped a replace bundle using the official app ID
-(`app.zen_browser.zen`). It **stops receiving builds and is not recommended**:
-
-- **Older browser, shared profile.** This fork is Zen 1.21.9b on Firefox ESR 153.9, while
-  official Zen has moved to newer Firefox bases (Zen 1.28b built on Firefox 162). Flatpak
-  stores an app's data, including the browser profile, under `~/.var/app/app.zen_browser.zen`
-  keyed by app ID, so that build shares the official Zen profile.
-- **Downgrade guard.** A profile last used by a newer Firefox can trigger Firefox's downgrade
-  refusal ("You've launched an older version of Firefox", with only Create New Profile or
-  Quit), and the dialog warns that using an older version can corrupt bookmarks and browsing
-  history.
-- **Not an in-place override.** That bundle's Flatpak branch is `master`, while Flathub's
-  official Zen is on `stable`; installing it does not replace the Flathub ref.
-
-If you installed the legacy replace build, move to the side-by-side Flatpak (it starts with a
-fresh profile); leave the official Zen install alone.
 
 ## Updates
 
@@ -68,8 +47,8 @@ hosted on GitHub Pages):
     flatpak install --user zen-esr io.github.kwverso.ZenESR
 
 After that, `flatpak update` (and the desktop's built-in update check) picks up new releases.
-The single-file `.flatpak` bundles below are local installs and do not follow the remote;
-reinstall from the remote (or a newer bundle) to update them.
+The single-file `.flatpak` bundle below is a local install and does not follow the remote;
+reinstall from the remote (or a newer bundle) to update it.
 
 Repository source: https://github.com/kwverso/zen-esr-flatpak
 
