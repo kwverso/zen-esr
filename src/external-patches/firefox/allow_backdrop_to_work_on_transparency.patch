@@ -31,13 +31,14 @@ diff --git a/gfx/webrender_bindings/src/bindings.rs b/gfx/webrender_bindings/src
  
      // Ensure the WR profiler callbacks are hooked up to the Gecko profiler.
      set_profiler_hooks(Some(&PROFILER_HOOKS));
-@@ -2164,10 +2165,11 @@
+@@ -2164,10 +2165,12 @@
          texture_cache_config,
          reject_software_rasterizer,
          low_quality_pinch_zoom,
          max_shared_surface_size,
          enable_dithering,
-+        opaque_backdrop_fallback,
++        // The software renderer (SWGL) aborts on color_mask, which the fallback uses.
++        opaque_backdrop_fallback: opaque_backdrop_fallback && !software,
          ..Default::default()
      };
  

@@ -1,14 +1,14 @@
 diff --git a/docshell/base/BrowsingContext.h b/docshell/base/BrowsingContext.h
-index 57d221eb4521e8764a8c73c01a6e623a4aed5126..21d90989f922424d7dce72d3487546c46c895802 100644
+index 57d221eb4521e8764a8c73c01a6e623a4aed5126..e057adbda7065f092c69c3307401f8b00b08b415 100644
 --- a/docshell/base/BrowsingContext.h
 +++ b/docshell/base/BrowsingContext.h
 @@ -314,6 +314,9 @@ struct EmbedderColorSchemes {
          {.mTopOnly = true, .mCanSet = CanSet::Unrestricted})                   \
    FIELD(SessionStoreEpoch, uint32_t,                                           \
          {.mTopOnly = true, .mCanSet = CanSet::ParentOnly})                     \
-+  FIELD(ZenBoostsData, nscolor)                                               \
-+  FIELD(ZenBoostsComplementaryRotation, float)                                \
-+  FIELD(IsZenBoostsInverted, bool)                                            \
++  FIELD(ZenBoostsData, nscolor, {.mCanSet = CanSet::Custom})                   \
++  FIELD(ZenBoostsComplementaryRotation, float, {.mCanSet = CanSet::Custom})    \
++  FIELD(IsZenBoostsInverted, bool, {.mCanSet = CanSet::Custom})                \
    /* Whether we can execute scripts in this BrowsingContext. Has no effect     \
     * unless scripts are also allowed in the parent WindowContext. */           \
    FIELD(AllowJavascript, bool,                                                 \

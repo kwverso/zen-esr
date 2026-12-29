@@ -18,7 +18,7 @@ Firefox ESR 153 release. Do not pull in newer Zen versions or features.
 
 Compare `FIREFOX_ESR` in https://product-details.mozilla.org/1.0/firefox_versions.json with
 `version.version` in `surfer.json`. If it is a newer 153.x, follow the steps below. If it is
-a new major version (not 153), stop and escalate.
+a new major version (not 153), stop and report it.
 
 ## ESR update steps
 
@@ -36,19 +36,32 @@ This sequence has not yet been run start to finish as a point update. Check each
 7. Build detached from the SSH session, logging to a file:
    `npm run build -- -j 4 --skip-patch-check`. Expect roughly 40-70 minutes.
 8. `scripts/release.sh --check` must pass.
-9. Open the browser and use it: load pages, open tabs and settings, play a video.
-   `--version` alone does not prove that it works.
-10. Update the version in `README.md`, commit, push both branches, then follow `RELEASING.md`.
+9. Update the version in `README.md` and commit, but do not push the branches yet. The scheduled
+   check reads `surfer.json` on GitHub, so pushing early would hide a release that then fails.
+10. Follow `RELEASING.md` with the next patch version as the tag. `release.sh` runs
+    `scripts/smoke_test.py`, which opens the browser, loads pages, uses tabs and settings, and
+    plays a video. If it fails, nothing may be published.
+11. After publishing, install the update from the Flatpak repo and check that it starts.
+12. Only now push `esr153` and `frozen-ui`, then delete `engine-<old version>`.
 
-## Stop and escalate to a stronger model when
+## When something breaks
 
-- a patch does not apply, or a C++/Rust compile error appears;
-- the same build fails twice;
-- `release.sh --check` reports a problem you cannot explain;
-- the fix would change compiler or build settings, or the look or behaviour of the UI;
-- Firefox ESR moves to a new major version.
+Fix it yourself. Work from evidence: read the first error in the log, compare the failing patch
+with the new Firefox code, and make the smallest change that keeps Zen's behaviour.
 
-Never delete a failing patch, skip a check or publish an untested build to get past a problem.
+- Patch does not apply: edit the file in `engine/`, then `npx surfer export <path>`. Check that
+  every line the old patch added is still there or deliberately replaced.
+- It applies but misbehaves: Firefox may have changed the rules around the patched code. Read
+  how neighbouring upstream code is written now and match it.
+- Browser test fails: treat it as a real bug. `sudo dmesg | grep segfault` gives a crash address;
+  add 0x1000 to the `libxul.so[...]` offset and pass it to `llvm-symbolizer`.
+
+**Stop after three failed attempts at the same problem**, or straight away if Firefox ESR moves
+to a new major version. Leave the published release as it is, keep the logs, and report what
+failed, what was tried and what you think is wrong.
+
+Never delete a failing patch, skip or weaken a check, or publish an untested build to get past
+a problem. A late update is better than a broken browser.
 
 ## Known traps
 
@@ -60,3 +73,8 @@ Never delete a failing patch, skip a check or publish an untested build to get p
 - Files in `engine/` are not committed. Export changes with `npx surfer export <path>`.
 - `ZEN_RELEASE=1` replaces the compiler in `~/.mozbuild` and invalidates the build cache.
 - After any change to `prefs/`, run `npm run ffprefs` and expect a near-full rebuild.
+- Fields added to `BrowsingContext.h` need `{.mCanSet = CanSet::Custom}`. Without it, ESR 153.9
+  only lets the parent process set them and every web page process crashes.
+- Firefox's software renderer aborts on some GPU calls (such as `color_mask`). It is used on
+  machines without working GPU acceleration, including the build host, so rendering patches
+  must avoid those calls when `software` is true.

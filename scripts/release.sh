@@ -85,6 +85,12 @@ mkdir -p "$WORK/zen/distribution"
 cp build/AppDir/distribution/policies.json "$WORK/zen/distribution/policies.json"
 tar -C "$WORK" -cJf "$OUT_DIR/zen-esr-$VERSION-linux-x86_64.tar.xz" zen
 
+echo "== browser test =="
+# Opens the packaged browser and uses it. Do not skip: v0.1.0-v0.3.0 reported the right version
+# but crashed on every web page.
+python3 scripts/smoke_test.py "$OUT_DIR/zen-esr-$VERSION-linux-x86_64.tar.xz" \
+  --ui-version "$VERSION" --firefox-version "$FF_VERSION" --screenshot "$HOME/smoke-$TAG.png"
+
 echo "== AppImage =="
 AD=$WORK/AppDir
 cp -a build/AppDir "$AD"
