@@ -26,16 +26,21 @@ export MOZ_INCLUDE_SOURCE_INFO=1
 
 ac_add_options --enable-application=browser
 
-if test "$SCCACHE_GHA_ENABLED" = "true"; then
-  if test -x "$(command -v sccache)"; then
-    ac_add_options --with-ccache=sccache
-  elif test -f "$HOME/.mozbuild/sccache/sccache"; then
-    ac_add_options --with-ccache="$HOME"/.mozbuild/sccache/sccache
-  fi
-
+# Fork: always use sccache when it is installed (local disk cache).
+if test -x "$(command -v sccache)"; then
+  ac_add_options --with-ccache=sccache
   mk_add_options 'export RUSTC_WRAPPER=sccache'
-  mk_add_options 'export CCACHE_CPP2=yes'
+  mk_add_options 'export SCCACHE_DIR=/home/debian/.cache/sccache'
+  mk_add_options 'export SCCACHE_CACHE_SIZE=20G'
 fi
+
+# Fork: leave debug symbols and test-only targets out of regular builds.
+ac_add_options --disable-debug-symbols
+ac_add_options --disable-debug-js-modules
+# NOTE: do not add --disable-tests here. Toggling tests on an existing objdir leaves stale
+# generated headers (UnionTypes.h, nsIRddProcessTest.h) and breaks the build.
+ac_add_options --disable-geckodriver
+ac_add_options --disable-rust-tests
 
 # add API keys if it exists on a file
 if test -f "$HOME/.zen-keys/safebrowsing.dat"; then
