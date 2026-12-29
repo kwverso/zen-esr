@@ -7,6 +7,8 @@ The Firefox backend tracks **Firefox ESR 153** security releases (currently 153.
 > Not affiliated with the Zen Browser project or Mozilla. Zen Browser and Firefox are their
 > respective projects' names; the code here is MPL-2.0 (see `LICENSE`).
 
+See [`FEATURES.md`](FEATURES.md) for what this fork includes, what current Zen has that it doesn't, and how it differs.
+
 ## Download
 
 Linux x86_64 builds are attached to the [releases](../../releases):
