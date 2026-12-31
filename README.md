@@ -48,6 +48,12 @@ hosted on GitHub Pages):
     flatpak remote-add --if-not-exists --user zen-esr https://kwverso.github.io/zen-esr-flatpak/zen-esr.flatpakrepo
     flatpak install --user zen-esr io.github.kwverso.ZenESR
 
+If you added the `zen-esr` remote earlier and get `Unable to load summary ... no summary found`,
+remove the stale remote and add it again:
+
+    flatpak remote-delete --user zen-esr
+    flatpak remote-add --user zen-esr https://kwverso.github.io/zen-esr-flatpak/zen-esr.flatpakrepo
+
 After that, `flatpak update` (and the desktop's built-in update check) picks up new releases.
 The single-file `.flatpak` bundle below is a local install and does not follow the remote;
 reinstall from the remote (or a newer bundle) to update it.
