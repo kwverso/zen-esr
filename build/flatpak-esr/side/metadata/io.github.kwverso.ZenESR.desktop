@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=Zen Browser
+Name=Zen ESR
 Comment=A fast, private and secure web browser built to improve your day-to-day experience.
 Exec=launch-script.sh %u
 Icon=io.github.kwverso.ZenESR
